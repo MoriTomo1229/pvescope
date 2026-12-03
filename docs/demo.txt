@@ -1,0 +1,40 @@
+ pvescope  Proxmox VE    DEMO - SYNTHETIC DATA   2s
+ Nodes 4/4 fresh   Quorum OK   Fetch 20ms
+ CPU [||||||||||                             ] 26.6%  RAM [|||||||||||||||||||||                   ] 36.6G/69.0G (fresh nodes only)
+ NODES   CPU / MEMORY (host)    SWAP / DSK(max) / LOAD
+ pve1       ONLINE   CPU [||||             ] 25.3% MEM [||||||            ]   5.2G/15.0G  swap     0B DSK 53.3% load  2.02 -
+ pve2       ONLINE   CPU [|||||            ] 31.7% MEM [||||||||          ]   6.7G/15.0G  swap     0B DSK 53.3% load  2.54 -
+ pve3       ONLINE   CPU [|||||            ] 29.2% MEM [||||||||||        ]   4.4G/8.0G   swap     0B DSK 53.3% load  2.34 -
+ pve4       ONLINE   CPU [|||              ] 20.1% MEM [||||||||||||      ]  20.2G/31.0G  swap     0B DSK 53.3% load  1.61 _
+ VMs 10  sort:cpu desc  node:all  /
+  ID    NAME                   NODE        STATE    CPU%                 MEM(host)/MAX              RX/s    TX/s    READ/s  WRITE/s
+> 108   demo-home              pve2        RUN      [||         ]  18.0% [|||||     ]   2.0G/4.0G        --      --      --      --
+  102   demo-cache             pve1        RUN      [||         ]  17.8% [|||||     ]   2.0G/4.0G        --      --      --      --
+  101   demo-db                pve4        RUN      [||         ]  15.8% [|||||     ]   2.0G/4.0G        --      --      --      --
+  109   demo-app               pve4        RUN      [||         ]  14.7% [|||||     ]   2.0G/4.0G        --      --      --      --
+  107   demo-ci                pve2        RUN      [||         ]  14.0% [|||||     ]   2.0G/4.0G        --      --      --      --
+  103   demo-worker            pve1        RUN      [|          ]  12.7% [|||||     ]   2.0G/4.0G        --      --      --      --
+  100   demo-web               pve1        RUN      [|          ]   8.4% [|||||     ]   2.0G/4.0G        --      --      --      --
+  104   demo-media             pve2        RUN      [|          ]   5.1% [|||||     ]   2.0G/4.0G        --      --      --      --
+  105   demo-lab               pve3        STOP     [           ]   0.0% [          ]     0B/4.0G        --      --      --      --
+  106   demo-win               pve3        STOP     [           ]   0.0% [          ]     0B/4.0G        --      --      --      --
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1-10/10 VMs | DEMO / synthetic
+ 1: ID  2: CPU  3: Memory  4: Name  | Same key / r: reverse order
+ j/k: select  /: search  s: sort  n: node  Enter: details
+ r: reverse  h: help  c: clear  q: quit | portrait: compact / landscape: more

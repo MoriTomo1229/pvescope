@@ -1,0 +1,22 @@
+# Never put the API token value here. Use the hidden prompt, PVESCOPE_TOKEN
+# (legacy: PVETOP_TOKEN), or a dedicated token file.
+token_id = "pvescope@pve!readonly"
+# token_file = "~/.config/pvescope/api-token"
+# The token file must be owned by you, mode 0400 or 0600. Symlinks are rejected.
+interval = 2.0
+timeout = 2.0
+discovery_interval = 15.0
+
+# Path to the public CA certificate. Empty uses the OS trust store.
+# Relative paths are resolved from config.local.toml; absolute paths also work.
+ca_file = ""
+# ca_file = "~/.config/pvescope/pve-root-ca.crt"
+
+# List only nodes that are intentionally offline. Online nodes are monitored normally.
+expected_offline = []
+
+[nodes]
+pve1 = "https://pve1.example.com:8006"
+pve2 = "https://pve2.example.com:8006"
+pve3 = "https://pve3.example.com:8006"
+pve4 = "https://pve4.example.com:8006"

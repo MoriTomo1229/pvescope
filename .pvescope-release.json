@@ -1,0 +1,27 @@
+{
+  "files": {
+    ".github/workflows/test.yml": "ac6c0ffe438e8d1b87ff83929c497715c8631b8a656fb6102206e149a1b6a60b",
+    ".gitignore": "2211bab167b3a917c310e089b268b6483564a8be99f1b8f3b5b4ba7bdc3a1eb8",
+    "CONTRIBUTING.md": "6d1a49576eb64d0303e5d7309931b6aae7e0f81fe6e588fe18fe3b36b5f1de90",
+    "LICENSE": "5e7000e5755d247a705d3cd051cb37c8accf1b0c9317500b86542985a7246f18",
+    "README.ja.md": "7997cc22e3bd4cd42ecd9eef6dcb9476b50612c352c1d52525fb5c7567f0e6c2",
+    "README.md": "69b6fbcd9630f1be1c83bfa643d26c9dc19c4e01ee3a4a3105873c657bb13b11",
+    "SECURITY.md": "0e795f5b96add677875ee27213378cde6dfa296f48631151a55363041d60a322",
+    "bin/pvescope": "92366fd9c0b4b2b02e2996d2b3e30c2e229c9b93de7fce99cf3331eb4af5788a",
+    "config.example.toml": "4e897e06343928d6f3112a58b8b77e47293a54c850dd8a5e2fb09fb73b3fb642",
+    "docs/demo.txt": "907a2760b8e14b5e75e1fe650a9d82fca037a6ad4aa54995995977d7eda2e72f",
+    "main.py": "affabb80191029931062edf1effd8b009b252e36afe6f0035b82402416da5823",
+    "pvescope/__init__.py": "a3be2819c5ecd73a35b7218baa9b58394beba1ce9a416f4be0bb10c762f9cea9",
+    "pvescope/api.py": "e91291ad026b66686516fc2784bcc54847fd61b36a6c76dd576eaccaacdab745",
+    "pvescope/auth.py": "1a4eef71b26ba9c58b7517a274bbbeb24a40bacd95c7687ce4ac8d08aaafa00c",
+    "pvescope/collect.py": "80d6eb70375aa6a92a4595e24fb2288a8ad5c935538f3b3ad735cd61ecd9aecd",
+    "pvescope/config.py": "b5b47408f30f13192e5cb8a368c42816b3dd7c11879f3eb5358f6dc1dd39cf86",
+    "pvescope/model.py": "010c0dcb7e1f81463289f74d575d473bf338046d8dfcc3094af0be11bc6a0d9a",
+    "pvescope/ui.py": "00be4f8e9fa9cd19d5f89e5b74b6f9541207b556f2befa2be4864f36edb34612",
+    "tests/smoke_terminal.py": "a8f4b91233bc0d058d48236eff5c16637809ae85a39fe10c39e3c2bffd7a338f",
+    "tests/test_pvescope.py": "4ffd865579c01e5975f6b73714dc517fe2ab5367cffc79320ea90a77c7e73326",
+    "validation.md": "f9e8ff95d517d768f5a4fcd594a062c59d9118ff7aa40da462eae6e8caaf7ff0"
+  },
+  "source_commit": "534f5378ff3aac285d3e10c3227e0042062b240a",
+  "version": "v0.1.0"
+}
