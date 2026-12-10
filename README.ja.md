@@ -5,9 +5,8 @@
 Python と `curses` で作られた、Proxmox VE 向けの読み取り専用ターミナル UI です。
 
 > **配布ミラーについて。** このリポジトリはリリース用の配布ミラーです。開発は
-> 非公開の upstream リポジトリで行っています。Issue は受け付けますが、コード
-> の変更は upstream に取り込んだうえで次回リリースに反映します。Git 履歴は
-> 開発履歴ではなく、リリース時点のスナップショットです。各リリースには
+> 非公開の upstream リポジトリで行っています。Git 履歴は開発履歴ではなく、
+> リリース時点のスナップショットです。各リリースには
 > `.pvescope-release.json` が含まれ、元のコミットと各ファイルの SHA-256 を
 > 記録します。
 
@@ -399,28 +398,11 @@ python3 tests/smoke_terminal.py
 
 コードを変更するときは読み取り専用の設計を維持してください。書き込み系の
 HTTP メソッドを追加せず、TLS 検証を無効化せず、新しい挙動にはテストを追加
-してください。貢献の手順は [CONTRIBUTING.md](CONTRIBUTING.md) を参照して
-ください。
-
-## 類似プロジェクトと商標
-
-`pvetop` という名前の無関係なプロジェクト
-[berocorpdotnet/pvetop](https://github.com/berocorpdotnet/pvetop) は、Go で
-実装された Proxmox VE 向けターミナル UI です。本プロジェクトは `pvescope` と
-いう名前の Python/`curses` による独立した読み取り専用監視の実装で、コードを
-共有していません。旧作業名 `pvetop` は、このプロジェクトとの混同を避けるため
-変更しました。
-
-Proxmox VE は Proxmox Server Solutions GmbH の商標です。本プロジェクトは
-非公式であり、Proxmox Server Solutions GmbH と提携しておらず、承認や後援も
-受けていません。
-
-## コントリビューション
-
-Issue は歓迎します。このリポジトリは配布ミラーであるため、Pull Request は
-レビューしても、変更を upstream へ取り込んでから次回リリースに反映する場合が
-あります。詳細は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+してください。
 
 ## ライセンス
 
 MIT。詳細は [LICENSE](LICENSE) を参照してください。
+
+Proxmox VE は Proxmox Server Solutions GmbH の商標です。本プロジェクトは
+非公式であり、同社と提携しておらず、承認や後援も受けていません。

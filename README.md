@@ -5,11 +5,10 @@ English | [日本語](README.ja.md)
 A read-only terminal UI for Proxmox VE, written in Python with `curses`.
 
 > **Distribution mirror.** This repository is a release mirror. Development
-> happens in a private upstream repository. Issues are welcome, but code
-> changes are applied upstream first and appear in a future release. The Git
-> history contains release snapshots rather than the full development history.
-> Each release includes a `.pvescope-release.json` manifest with the source
-> commit and SHA-256 hashes for the released files.
+> happens in a private upstream repository. The Git history contains release
+> snapshots rather than the full development history. Each release includes a
+> `.pvescope-release.json` manifest with the source commit and SHA-256 hashes
+> for the released files.
 
 ## Overview
 
@@ -409,27 +408,12 @@ python3 tests/smoke_terminal.py
 ```
 
 When changing the code, keep the read-only design: do not add write HTTP
-methods, do not disable TLS verification, and add tests for new behavior. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow.
-
-## Similar projects and trademark
-
-An unrelated project named
-[berocorpdotnet/pvetop](https://github.com/berocorpdotnet/pvetop) is a Go
-implementation of a Proxmox VE terminal UI. This project is an independent
-Python/`curses` implementation named `pvescope` and shares no code with it. The
-earlier working name `pvetop` was changed to avoid confusion with that project.
-
-Proxmox VE is a trademark of Proxmox Server Solutions GmbH. This project is
-unofficial and is not affiliated with, endorsed by, or sponsored by Proxmox
-Server Solutions GmbH.
-
-## Contributing
-
-Issues are welcome. This repository is a distribution mirror, so pull requests
-may be reviewed but are applied to the upstream repository first and included
-in a later release. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+methods, do not disable TLS verification, and add tests for new behavior.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+Proxmox VE is a trademark of Proxmox Server Solutions GmbH. This project is
+unofficial and is not affiliated with, endorsed by, or sponsored by Proxmox
+Server Solutions GmbH.

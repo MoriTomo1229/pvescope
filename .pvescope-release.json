@@ -4,8 +4,8 @@
     ".gitignore": "2211bab167b3a917c310e089b268b6483564a8be99f1b8f3b5b4ba7bdc3a1eb8",
     "CONTRIBUTING.md": "6d1a49576eb64d0303e5d7309931b6aae7e0f81fe6e588fe18fe3b36b5f1de90",
     "LICENSE": "5e7000e5755d247a705d3cd051cb37c8accf1b0c9317500b86542985a7246f18",
-    "README.ja.md": "7997cc22e3bd4cd42ecd9eef6dcb9476b50612c352c1d52525fb5c7567f0e6c2",
-    "README.md": "69b6fbcd9630f1be1c83bfa643d26c9dc19c4e01ee3a4a3105873c657bb13b11",
+    "README.ja.md": "d574e8e063bd93e310f906ed26f4faf1fc40854f374dbca0e193eeb7b7a02b47",
+    "README.md": "bc756a805a8fb9fbfeca08527635c1156d670be764691a3b6ef7dc4214fa7e5b",
     "SECURITY.md": "0e795f5b96add677875ee27213378cde6dfa296f48631151a55363041d60a322",
     "bin/pvescope": "92366fd9c0b4b2b02e2996d2b3e30c2e229c9b93de7fce99cf3331eb4af5788a",
     "config.example.toml": "4e897e06343928d6f3112a58b8b77e47293a54c850dd8a5e2fb09fb73b3fb642",
@@ -22,6 +22,6 @@
     "tests/test_pvescope.py": "4ffd865579c01e5975f6b73714dc517fe2ab5367cffc79320ea90a77c7e73326",
     "validation.md": "f9e8ff95d517d768f5a4fcd594a062c59d9118ff7aa40da462eae6e8caaf7ff0"
   },
-  "source_commit": "534f5378ff3aac285d3e10c3227e0042062b240a",
+  "source_commit": "56377bd6ebe41120cbf6f8c4a27782976c817190",
   "version": "v0.1.0"
 }
