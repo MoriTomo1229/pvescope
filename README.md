@@ -5,51 +5,55 @@ English | [日本語](README.ja.md)
 A read-only terminal UI for Proxmox VE, written in Python with `curses`.
 
 > **Distribution mirror.** This repository is a release mirror. Development
-> happens in a private upstream repository. The Git history contains release
-> snapshots rather than the full development history. Each release includes a
-> `.pvescope-release.json` manifest with the source commit and SHA-256 hashes
-> for the released files.
+> takes place in a private upstream repository, so the Git history contains
+> release snapshots rather than the full development history. Each release
+> includes a `.pvescope-release.json` manifest recording the source commit and
+> SHA-256 hashes for the released files.
 
 ## Overview
 
-`pvescope` connects directly to the Proxmox VE API over HTTPS and shows the
-current state of cluster nodes and their virtual machines and containers. It
-refreshes current values every two seconds and is designed for monitoring only:
-it never starts, stops, migrates, or reconfigures anything.
+`pvescope` connects directly to the Proxmox VE API over HTTPS and displays
+current metrics for cluster nodes, virtual machines, and LXC containers. By
+default, it refreshes current values every two seconds. It is strictly
+read-only: it never starts, stops, migrates, or reconfigures guests.
 
-The application uses only the Python standard library. No agent or extra
-package is required on Proxmox nodes or guests, and no SSH connection is made
-to guests.
+The tool uses only the Python standard library. It requires no agent or extra
+packages on Proxmox nodes or guests, and makes no SSH connections to guests.
 
 ## Features
 
-- Read-only operation with HTTP `GET` requests only.
-- Cluster status and quorum, plus per-node CPU, memory, swap, and storage usage.
-- VM and LXC list with CPU and memory, plus VM network and disk I/O.
-- Detail view for the selected guest and its storage placement.
-- Search by name, VMID, or node; sort by ID, CPU, memory, or name; filter by node.
-- Responsive layout that works from 48 columns up.
-- TLS verification with support for a private CA certificate. There is no
-  insecure mode.
-- Token authentication through a hidden prompt, an environment variable, or a
-  permission-checked token file.
-- Partial-failure handling: the last known value is kept and marked `STALE`
-  instead of being silently treated as zero.
+- Read-only monitoring using HTTP `GET` requests only.
+- Cluster quorum status and per-node CPU, memory, swap, load, and highest
+  storage utilization.
+- VM and LXC list with CPU and memory usage, plus VM network and disk I/O
+  rates.
+- Detail pane for the selected guest and its node's storage usage.
+- Interactive search by name, VMID, or node; sorting by ID, CPU, memory, or
+  name; filtering by node.
+- Responsive layout starting at 48 columns by 12 rows.
+- Strict TLS certificate and hostname verification with support for a private
+  CA certificate; there is no insecure mode.
+- Token authentication via environment variable, permission-checked token file,
+  or hidden prompt.
+- Partial-failure handling that retains the last known value as `STALE` and
+  excludes it from cluster totals instead of treating it as zero.
 
 ## Demo
 
-By default, `--demo` uses `config.example.toml` and does not read
-`config.local.toml`. The demo nodes and guests are fixed fictional data; the
-`[nodes]` table does not change them. Demo mode does not connect to the network
-and does not read token files or any other credentials.
+Try `pvescope` without a cluster or credentials using `--demo`:
 
 ```bash
 ./bin/pvescope --demo          # interactive TUI
 ./bin/pvescope --demo --once   # one text snapshot, then exit
 ```
 
-`--demo --once` is useful for checking that the program starts in a
-non-interactive environment.
+By default, `--demo` uses `config.example.toml`, ignores `config.local.toml`,
+makes no network connections, and never reads token files or other
+credentials. The collected demo node and guest data are fixed fictional data.
+If you explicitly pass `--config PATH` with `--demo`, names from that file's
+`[nodes]` table may appear in the node filter and heading; for shareable
+output, use the default demo configuration. `--demo --once` is useful for
+checking startup in a non-interactive environment.
 
 Example output from `./bin/pvescope --demo --once`:
 
@@ -81,18 +85,18 @@ Example output from `./bin/pvescope --demo --once`:
  r: reverse  h: help  c: clear  q: quit | portrait: compact / landscape: more
 ```
 
-Full example: [`docs/demo.txt`](docs/demo.txt).
+Full snapshot: [`docs/demo.txt`](docs/demo.txt).
 
 ## Requirements
 
 - Python 3.11 or newer.
-- `curses`, which is part of the Python standard library on Linux and macOS.
-- A UTF-8 terminal, for example `xterm-256color`. The layout supports terminals
-  from 48 columns by 12 rows.
-- Linux or macOS. Windows is not supported.
-- Network access from the machine running `pvescope` to the Proxmox VE API on
-  port 8006.
-- A Proxmox VE cluster with API access enabled for live monitoring.
+- `curses` (included in the Python standard library on Linux and macOS).
+- Linux or macOS. Windows is not supported. Linux is the primary tested
+  platform; macOS is not covered by CI.
+- A UTF-8 terminal (for example `xterm-256color`) with at least 48 columns by
+  12 rows (at least 22 rows to open the guest detail pane).
+- For live monitoring: a Proxmox VE cluster with API access over HTTPS on port
+  8006 reachable from the host running `pvescope`.
 
 ## Quick start
 
@@ -103,7 +107,11 @@ cd pvescope
 ./bin/pvescope --version
 ```
 
-To connect to a real cluster, copy the example configuration and edit it:
+`./bin/pvescope --version` prints the current version (for example
+`pvescope 0.1.0`).
+
+To connect to a live Proxmox VE cluster, copy the example configuration and
+edit it for your nodes:
 
 ```bash
 cp config.example.toml config.local.toml
@@ -115,100 +123,99 @@ cp config.example.toml config.local.toml
 
 ## Proxmox VE setup
 
-Use a dedicated API user and a dedicated API token for `pvescope`. Do not reuse
-tokens that belong to monitoring systems or other tools, and do not give the
-API user a Linux login.
+Create a dedicated API user and API token for `pvescope`. Do not reuse tokens
+from other monitoring systems, and do not grant the API user a Linux login.
 
-1. Create an API user, for example `pvescope@pve`, in the Proxmox VE
-   authentication realm. The user does not need a Linux login or shell access;
-   token authentication does not use the user's password.
+1. Create an API user (for example `pvescope@pve`) in the Proxmox VE (`pve`)
+   realm. No Linux login or shell is needed, and token authentication does not
+   use the user's password.
 2. Add a user permission: **Datacenter > Permissions > Add > User Permission**.
-   Use Path `/`, User `pvescope@pve`, Role `PVEAuditor`, and enable Propagate.
-3. Create a token: **Datacenter > Permissions > API Tokens > Add**. Select the
-   user, enter a token ID such as `readonly`, and enable **Privilege
-   Separation**. The token secret is displayed only once, at creation time.
-4. Add a token permission: **Datacenter > Permissions > Add > API Token
-   Permission**. Use Path `/`, Token `pvescope@pve!readonly`, Role `PVEAuditor`,
-   and enable Propagate.
-5. Store the token secret in a password manager or another secure location.
-   Do not paste it into chat, a repository, a shell argument, or a
-   configuration file.
+   Use Path `/`, User `pvescope@pve`, Role `PVEAuditor`, and enable
+   **Propagate**.
+3. Create an API token: **Datacenter > Permissions > API Tokens > Add**.
+   Select the user, enter a token ID such as `readonly`, and enable **Privilege
+   Separation**. The token secret is shown only once at creation.
+4. Add a token permission: **Datacenter > Permissions > Add > API Token Permission**.
+   Use Path `/`, Token `pvescope@pve!readonly`, Role `PVEAuditor`, and enable
+   **Propagate**.
+5. Save the token secret in a password manager or another secure store. Never
+   place it in a TOML file, URL, command-line argument, log, or issue.
 
-Grant `PVEAuditor` to both the user and the token. With Privilege Separation
-enabled, the token's effective permissions are limited by both grants; the
-token cannot exceed the user's permissions. `PVEAuditor` is the built-in
-read-only audit role and does not allow power operations or configuration
-changes.
+`PVEAuditor` must be granted to both the user and the token. With Privilege
+Separation enabled, effective permissions are the intersection of both grants,
+so the token cannot exceed the user's permissions. `PVEAuditor` is Proxmox VE's
+built-in read-only audit role and does not permit power actions or
+configuration changes.
 
 `pvescope` never creates users, tokens, or ACLs. If the user is disabled or
-expired, or the token is revoked, live collection stops with an authentication
+expired, or the token is revoked, live polling fails with an authentication
 error.
 
 ## Configuration
 
-`config.example.toml` is the template. Copy it to `config.local.toml`, which is
-excluded from Git, and adjust the values for your cluster:
+`config.example.toml` is the configuration template. Copy it to
+`config.local.toml` (ignored by Git) and replace the example values with your
+cluster settings:
 
 ```toml
 token_id = "pvescope@pve!readonly"
-# token_file = "/path/to/token"   # optional
+# token_file = "~/.config/pvescope/api-token"   # optional
 interval = 2.0
 timeout = 2.0
 discovery_interval = 15.0
-ca_file = ""                      # empty: use the OS trust store
+ca_file = ""                                    # empty: use the OS trust store
 expected_offline = []
 
 [nodes]
 pve1 = "https://pve1.example.com:8006"
 pve2 = "https://pve2.example.com:8006"
+pve3 = "https://pve3.example.com:8006"
+pve4 = "https://pve4.example.com:8006"
 ```
 
-- `token_id`: The Proxmox VE token identifier in the form
-  `user@realm!tokenid`. It is not a secret, but it must match the token you
-  created.
-- `token_file`: Optional path to a file containing the token secret. The token
-  value itself must never be written to the TOML file.
-- `interval`: Seconds between current-value refreshes. The default is 2.0.
-- `timeout`: Per-request timeout in seconds. The default is 2.0.
-- `discovery_interval`: Seconds between cluster/guest-list and storage-capacity
-  refreshes. The default is 15.0.
-- `ca_file`: Path to a PEM CA certificate or bundle. A relative path is
-  resolved from the configuration file. An empty value uses the operating
-  system trust store.
-- `expected_offline`: Node names that are intentionally offline. Such nodes
-  are shown as `EXPECTED`; a node that is online is monitored normally.
-- `[nodes]`: A mapping of Proxmox node name to API base URL. The key must
-  exactly match the node name returned by the Proxmox VE API; it is also used
-  in API paths. At least one node is required. The URL must use a hostname or
-  IP address covered by the TLS certificate.
+- `token_id`: Proxmox VE token identifier in `user@realm!tokenid` format
+  (default: `pvescope@pve!readonly`). Not a secret, but must match the token
+  created in Proxmox VE.
+- `token_file`: Optional path to a file containing the token secret (`~` is
+  expanded; relative paths resolve from the configuration file). Never put the
+  token secret directly in the TOML file; unknown keys are rejected at startup.
+- `interval`: Seconds between current-metric refreshes (default `2.0`, range
+  `1` to `60`).
+- `timeout`: Per-request timeout in seconds (default `2.0`, range `0.2` to `15`).
+- `discovery_interval`: Seconds between cluster inventory, quorum, and storage
+  capacity refreshes (default `15.0`, range `5` to `300`).
+- `ca_file`: Path to a PEM CA certificate or bundle (`~` is expanded; relative
+  paths resolve from the configuration file). Empty uses the OS trust store.
+- `expected_offline`: List of configured node names that are intentionally
+  offline. Those nodes are shown as `EXPECTED` when offline and monitored
+  normally when online.
+- `[nodes]`: Maps each Proxmox node name to its HTTPS API base URL
+  (`https://host:port`, 1 to 32 nodes). Each key must exactly match the node
+  name returned by the Proxmox VE API (as shown in **Datacenter > Nodes**),
+  because it is also used in API request paths. Replace `pve1`..`pve4` with
+  your actual node names. Each URL's host or IP must match the node's TLS
+  certificate.
 
-The `[nodes]` keys must be the actual node names. Replace `pve1` and `pve2`
-with the names shown in **Datacenter > Nodes** in Proxmox VE:
-
-```toml
-[nodes]
-pve1 = "https://pve1.example.com:8006"
-pve2 = "https://pve2.example.com:8006"
-```
-
-If a node is missing from the view, verify that its `[nodes]` key exactly
-matches the node name in Proxmox VE and that the token has `Sys.Audit` access.
+If a configured node is missing from the display, verify that its `[nodes]` key
+exactly matches the node name in Proxmox VE and that the user and token have
+`Sys.Audit` / `PVEAuditor` access.
 
 ### Token sources
 
-`pvescope` looks for the token in this order:
+In live mode, `pvescope` looks for the token secret in this order:
 
-1. The `PVESCOPE_TOKEN` environment variable. The legacy `PVETOP_TOKEN` name
-   is also accepted.
-2. The file specified by `token_file`.
-3. A hidden prompt at startup.
+1. Non-empty `PVESCOPE_TOKEN` environment variable.
+2. Non-empty legacy `PVETOP_TOKEN` environment variable.
+3. The file configured in `token_file`.
+4. A hidden prompt at startup (requires both `stdin` and `stderr` to be a TTY;
+   otherwise startup fails).
 
-If `token_file` is configured but the file cannot be read or validated, startup
-fails instead of silently falling back to the prompt. `--demo` does not read
-any token source.
+When `token_file` is the selected token source and the file cannot be read or
+validated, startup fails rather than falling back to the prompt. If a non-empty
+`PVESCOPE_TOKEN` or legacy `PVETOP_TOKEN` is set, `token_file` is not opened.
+`--demo` does not read any token source.
 
-For non-interactive use, the environment variable can be supplied without
-placing the value in shell history:
+For manual interactive use without recording the token in shell history:
 
 ```bash
 read -rsp 'API token: ' PVESCOPE_TOKEN
@@ -218,8 +225,11 @@ export PVESCOPE_TOKEN
 unset PVESCOPE_TOKEN
 ```
 
-The token is sent in the HTTP `Authorization` header. It is not placed in a URL
-and is not written to logs by `pvescope`.
+For unattended runs, set `PVESCOPE_TOKEN` or configure `token_file` before
+starting.
+
+The token is sent in the HTTP `Authorization` header, held only in memory, and
+never placed in a URL or written to disk or logs by `pvescope`.
 
 ### Command-line options
 
@@ -229,51 +239,61 @@ and is not written to logs by `pvescope`.
 --config PATH       Use an alternate TOML configuration
 --demo              Use fictional data; no network or credentials
 --once              Collect once, print text, and exit
---no-color          Disable color output
+--no-color          Disable color output (also enabled if NO_COLOR is set)
 ```
 
-`--once` exits with status 0 on success, 1 for collection, permission, or
-response-format errors, and 2 for startup/configuration errors. A stopped guest
-is not a collection error. Guests on an `expected_offline` node are shown as
-`host down` but do not make `--once` fail; an unexpectedly offline node still
-does.
+`--once` exit codes:
+
+- `0`: Collection succeeded.
+- `1`: Collection, permission, or response-format error.
+- `2`: Startup or configuration error.
+
+A stopped guest is not a collection error. Guests on an unexpectedly offline
+node cause `--once` to exit `1`, whereas an offline node with no guests is not
+itself a collection error. `--once` renders at a fixed 132x40 size; when many
+nodes are configured, excess node rows may be omitted with a message such as
+`+N nodes (increase terminal height)`, so a guestless offline node may not
+appear in the text output and `--once` may still exit `0` (otherwise the node
+is shown as `OFFLINE`). For a node listed in `expected_offline`, the node is
+shown as `EXPECTED`, its guests are not fetched and may appear as `WAIT` in the
+initial output, and this does not cause `--once` to fail.
 
 ## TLS and CA certificates
 
-Proxmox VE commonly uses a private CA. To verify it, copy only the public CA
+Proxmox VE clusters commonly use a private CA. Copy only the public CA
 certificate (for example `/etc/pve/pve-root-ca.pem`) to the machine running
-`pvescope`, then point `ca_file` at the copy. Never copy the CA private key or any
+`pvescope` and set `ca_file` to its path. Never copy a CA private key or any
 other private key.
 
-The certificate must match the hostnames or IP addresses used in `[nodes]`.
-If your cluster uses a certificate from a public CA, leave `ca_file` empty and
-use the operating system trust store.
+The server certificate must match the hostname or IP address configured in
+`[nodes]`. If your nodes use certificates issued by a publicly trusted CA,
+leave `ca_file` empty to use the operating system trust store.
 
-TLS verification is always enabled. There is no option to disable certificate
-or hostname verification. The token is held in memory for API requests and is
-not written to disk by the application.
+TLS certificate and hostname verification are always enabled. There is no
+option to disable or weaken verification.
 
 ## Token file
 
-A token file is optional. When used, it must be:
+Using a token file is optional. When configured via `token_file`, the file must
+be:
 
 - a regular file,
 - owned by the user running `pvescope`,
-- readable only by that user, with mode `0400` or `0600`, and
-- outside the repository, or at least excluded from Git.
+- readable only by that user (mode `0400` or `0600`), and
+- stored outside the repository, or at least ignored by Git.
 
-The file contains the token secret. The token ID stays in `token_id` in the
-configuration. `pvescope` rejects symlinks, FIFOs, files owned by another user,
-and files with group or other permissions. It never writes a token file.
+Store only the token secret in the file; keep the token ID in `token_id`.
+`pvescope` rejects symlinks, FIFOs, files owned by another user, and files with
+group or other permissions. It never writes or creates a token file.
 
-Create the file with your password manager or a secure editor, then verify the
-owner and mode:
+Create the file with a password manager or secure editor, then verify its
+ownership and permissions:
 
 ```bash
 ls -l /path/to/token
 ```
 
-Do not pass the token as a command-line argument, and do not commit the file.
+Never pass the token as a command-line argument and never commit the file.
 
 ## Key bindings
 
@@ -290,105 +310,108 @@ Do not pass the token as a command-line argument, and do not commit the file.
 | `h` / `?` | Help |
 | `q` | Quit. While search input is active, `q` is treated as text |
 
-CPU and memory start in descending order; ID and name start in ascending order.
-Pressing a sort key again, or pressing `r`, reverses the direction. The footer
-always shows the sort keys, and the heading shows the current sort field and
-direction. Memory sorting uses host-side bytes rather than percentage; missing
-values are placed last in both directions.
+CPU and memory sorts start descending; ID and name sorts start ascending.
+Pressing the active sort key again, or pressing `r`, reverses the order. The
+footer always lists the sort keys, and the section heading shows the active
+sort field and direction. Memory sorting compares bytes rather than percentages
+using the same value as the list `MEM` (`memhost`, or `mem` when `memhost` is
+absent), and missing values always sort last in both directions.
 
 ## How it works
 
-`pvescope` talks directly to the Proxmox VE API over HTTPS. It does not install
-an agent on nodes or guests, does not use SSH to guests, and performs no write
-requests. Only HTTP `GET` is used; there are no `POST`, `PUT`, `DELETE`, or
-`PATCH` requests.
+`pvescope` communicates with the Proxmox VE API over HTTPS using HTTP `GET`
+only (`POST`, `PUT`, `DELETE`, and `PATCH` are never sent, and redirects are
+not followed).
 
-- **Startup:** cluster status, quorum, and the guest list are read from a
-  reachable node. Individual node and guest values are then requested directly
+- **Startup and discovery:** Cluster resources, quorum, and guest inventory are
+  fetched from the first reachable node (failing over to other configured nodes
+  if needed). Per-node and per-guest current stats are then fetched directly
   from each node.
-- **Refresh:** current values are refreshed every two seconds by default.
-  Cluster/guest lists and storage capacities are refreshed every 15 seconds.
-  Requests do not pile up; collection waits for the current cycle to finish.
-  Up to six requests run in parallel, and HTTPS connections are reused.
-- **Retries:** if the server closes a reused keep-alive connection, the
-  idempotent read `GET` is retried once on a new connection. Authentication
-  errors, certificate errors, timeouts, and malformed JSON are not retried.
-- **TLS:** certificate and hostname verification are always enabled.
-- **Errors:** response bodies and low-level exception details are not shown in
-  the UI or written to logs.
-- **Partial failure:** the last known value is retained and marked `STALE`, and
-  it is excluded from aggregate usage. A value that has never been collected is
-  shown as `NO DATA` or `WAIT`. A node that explicitly reports itself offline
-  is distinguished from a node that cannot be reached.
+- **Polling:** Current metrics refresh every `interval` seconds (default `2.0`).
+  Inventory, quorum, and storage capacities refresh every `discovery_interval`
+  seconds (default `15.0`). Cycles do not overlap: if a poll runs long, the
+  next cycle waits for it to finish. Up to six requests run concurrently over
+  reused HTTPS connections.
+- **Retries:** If a known disconnection-type error occurs (for example, a
+  closed connection or `IncompleteRead`), the read-only `GET` is retried once
+  on a new connection. Authentication errors, certificate errors, timeouts,
+  malformed JSON, and other response errors are not retried.
+- **Error sanitization:** Raw response bodies and low-level exception details
+  are not displayed in the UI or written to logs.
+- **Partial failures:** When a node or guest poll fails, the last known reading
+  is kept and marked `STALE`, and excluded from aggregate cluster totals.
+  Values that have never been collected appear as `NO DATA` or `WAIT`. Nodes
+  explicitly reporting `offline` are distinguished from unreachable nodes.
 
 ### Metric semantics
 
-- Node CPU is relative to the whole host. Guest CPU is relative to the
-  allocated vCPUs.
-- Aggregate CPU is weighted by the number of logical CPUs on online nodes with
-  fresh data. Aggregate RAM sums only online nodes with fresh data. The label
-  `Nodes n/N fresh` shows how many nodes contributed; missing nodes are not
-  counted as 0%.
-- Guest `MEM` in the list is Proxmox's `memhost` (host-side cgroup memory).
-  `Guest MEM` in the detail view is `mem`, which depends on guest reporting and
-  ballooning.
-- `DSK` is the highest utilization among available storage on that node.
-  Capacities are not summed, and same-named pools such as `local` or
-  `local-lvm` are treated per node.
-- Network and disk I/O are per-second rates derived from cumulative counters.
-  The value is `--` on the first sample, after a counter reset, and immediately
-  after a guest restart or migration.
-- Proxmox aggregates CPU values on its own schedule. The displayed value is not
-  guaranteed to be an exact two-second average, and the first sample may be 0.
-- A collection cycle that takes longer than two seconds does not queue another
-  cycle; the next cycle starts after the current one finishes.
+- **CPU:** Node CPU is relative to the whole host. Guest CPU is relative to its
+  allocated vCPUs. Aggregate CPU is weighted by logical CPU count across online
+  nodes with fresh data; aggregate RAM sums only online nodes with fresh data.
+  `Nodes n/N fresh` shows how many nodes are included, and missing nodes are
+  never counted as 0%.
+- **Memory:** Guest `MEM` in the table (also used for memory sorting) is
+  Proxmox's `memhost` (host-side cgroup memory, falling back to `mem` when
+  absent). `Guest MEM` in the detail pane is `mem`, which depends on guest
+  reporting and ballooning.
+- **Storage (`DSK`):** Shows the highest utilization among available storage
+  pools on that node. Capacities are not summed across pools, and same-named
+  pools such as `local` or `local-lvm` are tracked per node.
+- **Network and disk I/O:** Per-second rates calculated from cumulative
+  counters. Displayed as `--` on the first sample, after a counter reset, or
+  immediately after a guest restart or migration.
+- **Proxmox sampling:** Proxmox aggregates CPU metrics on its own schedule, so
+  displayed values are not guaranteed to be an exact two-second average, and
+  the first sample may be 0.
 
 ## Limitations
 
-- The TUI labels are in English. The CLI `--help` text and error messages are
-  in Japanese in v0.1.x. Documentation is available in English and Japanese.
+- In v0.1.x, TUI labels are in English, while CLI option descriptions and
+  application-specific error messages are in Japanese (some
+  `argparse`-generated headings may remain in English). Documentation is
+  provided in English and Japanese.
 - The detail pane (`Enter` / `d`) requires a terminal height of at least 22
-  rows. Below that, the key has no visible effect.
-- Linux and macOS are supported. Windows is not supported. Linux is the
-  primary tested platform; macOS is not covered by CI.
-- The application is read-only. It cannot start, stop, migrate, or reconfigure
-  guests, and it does not provide a console.
-- `pvescope` is not distributed on PyPI. Run it from a source checkout.
-- Live mode requires a reachable Proxmox VE API. Demo mode is the only offline
+  rows; below that height, the key has no visible effect.
+- Requires a terminal of at least 48 columns by 12 rows; smaller terminals show
+  a resize notice instead of the dashboard.
+- Linux and macOS are supported; Windows is not supported. Linux is the primary
+  tested platform, and macOS is not covered by CI.
+- Read-only by design: cannot start, stop, migrate, or reconfigure guests, and
+  does not provide a console.
+- Not distributed on PyPI; run directly from a source checkout.
+- Live mode requires a reachable Proxmox VE API; demo mode is the only offline
   mode.
-- The tool monitors the API only. It does not check physical disk SMART data,
-  service availability, or guest-internal health.
-- API-derived CPU values are subject to Proxmox's collection interval and
-  worker scheduling. The first CPU sample can be 0.
-- A terminal of at least 48 columns by 12 rows. Narrower terminals may not
-  render correctly.
+- Monitors the Proxmox VE API only; it does not check physical disk SMART
+  health, service reachability, or guest-internal state.
+- API-reported CPU values depend on Proxmox's internal aggregation schedule, so
+  the first CPU sample can be 0.
 - Exiting may wait briefly for in-flight read requests to finish.
-- Users, tokens, ACLs, and CA files must be prepared manually; the application
-  does not manage them.
+- Proxmox users, API tokens, ACLs, and CA certificate files must be created and
+  maintained manually.
 
 ## Security
 
-- Use a dedicated API user and token with the `PVEAuditor` role only. Do not
-  reuse credentials from other monitoring tools.
+- Use a dedicated API user and token restricted to `PVEAuditor`; do not reuse
+  credentials from other tools.
 - Keep `config.local.toml`, token files, and private keys out of Git. The
-  included `.gitignore` covers common names, but always review `git status`
+  included `.gitignore` covers common filenames, but always check `git status`
   before publishing.
-- Do not put a token in a URL, a command-line argument, a screenshot, a log, or
-  a public issue.
-- Token files should be owned by you and have mode `0400` or `0600`. `pvescope`
-  rejects symlinks, FIFOs, other owners, and group/other-readable files.
-- TLS verification cannot be disabled. Use `ca_file` for a private CA instead
-  of weakening verification.
+- Never place a token in a URL, command-line argument, screenshot, log, or
+  public issue.
+- Token files must be owned by you with mode `0400` or `0600`; symlinks, FIFOs,
+  other owners, and group/other-readable files are rejected.
+- TLS verification cannot be disabled; use `ca_file` for a private CA instead.
 - `--demo` never reads credentials and never connects to the network.
-- If a token is exposed, revoke or rotate it in Proxmox VE immediately and
+- If a token is exposed, revoke or rotate it immediately in Proxmox VE and
   review the audit log.
-- Report security issues through GitHub Security Advisories as described in
-  [SECURITY.md](SECURITY.md), not in a public issue.
+- Report suspected vulnerabilities via GitHub Security Advisories as described
+  in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## Development and tests
 
-The project uses only the Python standard library. Run the checks from the
-repository root:
+No third-party Python packages are required; running the test suite requires
+Python 3.11 or newer and the `openssl` command to generate temporary test
+certificates. Run the test suite and checks from the repository root:
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -396,18 +419,19 @@ python3 main.py --demo --once
 python3 -m compileall -q .
 ```
 
-The unit tests use a loopback HTTPS server and temporary test certificates;
-they do not require a real cluster or real credentials. GitHub Actions runs the
-same checks on Python 3.11 and 3.12. Recorded validation results are available
-in [validation.md](validation.md) (written in Japanese).
+The unit tests run against a loopback HTTPS server with temporary test
+certificates and require no Proxmox cluster or real credentials. GitHub Actions
+runs these checks on Python 3.11 and 3.12. The v0.1.0 validation record
+(35 unit tests plus terminal smoke checks) is in
+[validation.md](validation.md) (in Japanese).
 
-An optional terminal smoke test uses `tmux`:
+An optional terminal smoke test requires `tmux`:
 
 ```bash
 python3 tests/smoke_terminal.py
 ```
 
-When changing the code, keep the read-only design: do not add write HTTP
+When modifying the code, preserve the read-only design: do not add write HTTP
 methods, do not disable TLS verification, and add tests for new behavior.
 
 ## License
